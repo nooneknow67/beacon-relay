@@ -1,0 +1,16 @@
+{
+  "name": "beacon-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "真随机加密的 LLM 协议转换网关：Anthropic / OpenAI 双向兼容，连接密钥可检索、可删除、不可修改",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tools/selftest.mjs",
+    "test:unit": "node tools/selftest.mjs",
+    "test:integration": "node tools/integration-test.mjs"
+  }
+}

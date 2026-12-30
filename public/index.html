@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BEACON RELAY · 真随机加密的 LLM 协议转换网关</title>
+<meta name="description" content="无需登录的 LLM 协议转换网关：用 randomnessbeacon.com 量子真随机数派生连接密钥，双向转换 Anthropic 与 OpenAI 协议。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23081018'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%236ee7ff'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%236ee7ff' stroke-opacity='.55' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%238b7bff' stroke-opacity='.35' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow g1" aria-hidden="true"></div>
+<div class="bg-glow g2" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <span class="pulse"></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+        <path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>
+        <path d="M3.4 3.4a12 12 0 0 0 0 17.2M20.6 3.4a12 12 0 0 1 0 17.2" opacity=".55"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">BEACON RELAY</div>
+      <div class="brand-sub">真随机加密 · LLM 协议转换网关</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="主导航">
+    <button type="button" class="tab active" data-tab="create">建立连接</button>
+    <button type="button" class="tab" data-tab="manage">查询 / 删除</button>
+    <button type="button" class="tab" data-tab="docs">接口文档</button>
+  </nav>
+  <div class="top-meta"><span class="dot"></span>无需登录 · 量子真随机源</div>
+</header>
+
+<main>
+  <!-- ============================ 建立连接 ============================ -->
+  <section id="panel-create" class="panel active">
+    <div class="hero">
+      <h1>把上游模型接入为一条<br><span class="grad">不可改、可检索、真随机加密</span>的连接</h1>
+      <p class="hero-sub">填写上游地址、API Key、模型 ID 与上游兼容协议。网关会从 randomnessbeacon.com 量子信标抓取最新的真随机脉冲，与本地 CSPRNG 熵混合派生连接密钥，并用它加密保存你的上游 Key。连接建立后不可修改，填错只能删除重建。</p>
+      <div class="flow" aria-hidden="true">
+        <div class="flow-step"><b>01</b><span>填写上游与模型</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b>02</b><span>量子信标取真随机</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><b>03</b><span>下发连接密钥 · 加密入库</span></div>
+      </div>
+    </div>
+
+    <div class="grid-two">
+      <form id="create-form" class="card" autocomplete="off" novalidate>
+        <div class="card-title-row">
+          <h2>新建连接</h2>
+          <span class="badge badge-accent">无登录 · 免费</span>
+        </div>
+
+        <div class="field">
+          <label for="f-url">上游地址</label>
+          <input id="f-url" class="input" type="url" inputmode="url" spellcheck="false" placeholder="https://api.openai.com/v1" required>
+          <div class="hint">填到版本前缀即可：OpenAI 兼容一般到 <code class="inline-code">/v1</code>，Anthropic 兼容到根域名；网关自动补全 <code class="inline-code">/chat/completions</code> 或 <code class="inline-code">/v1/messages</code>。</div>
+        </div>
+
+        <div class="field">
+          <label for="f-key">上游 API Key</label>
+          <input id="f-key" class="input" type="password" spellcheck="false" placeholder="sk-..." required>
+          <div class="hint">只以密文形式落盘；建立后无法回显完整 Key，请自行留存。</div>
+        </div>
+
+        <div class="field">
+          <label for="f-model">模型 ID</label>
+          <input id="f-model" class="input" type="text" spellcheck="false" placeholder="例如 gpt-4o-mini 或 claude-sonnet-4-5" required>
+          <div class="hint">客户端请求里的 <code class="inline-code">model</code> 会被统一改写为这里的模型 ID。</div>
+        </div>
+
+        <div class="field">
+          <label>上游兼容协议</label>
+          <div class="proto-grid">
+            <label class="proto">
+              <input type="radio" name="protocol" value="openai">
+              <span class="proto-body">
+                <span class="proto-title">OpenAI 兼容</span>
+                <span class="proto-desc">上游提供 <code class="inline-code">/chat/completions</code>：OpenAI、DeepSeek、Moonshot、OpenRouter 等</span>
+              </span>
+            </label>
+            <label class="proto">
+              <input type="radio" name="protocol" value="anthropic">
+              <span class="proto-body">
+                <span class="proto-title">Anthropic 兼容</span>
+                <span class="proto-desc">上游提供 <code class="inline-code">/v1/messages</code>：Anthropic Claude 官方及兼容服务</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="lock-note">连接建立后不可修改；如填写有误，只能凭密钥在「查询 / 删除」中删除后重建。</div>
+        <div class="cloud-note"><b>公网存储提示</b>：连接记录保存在当前服务实例的临时存储中，实例重启、重新部署或切换到其他实例后可能丢失；丢失后凭密钥查询会提示不存在，重新建立连接即可。</div>
+
+        <button id="create-btn" class="btn btn-primary btn-block" type="submit">建立连接</button>
+        <div id="create-error" class="form-error hidden" role="alert"></div>
+      </form>
+
+      <aside class="card side-info">
+        <h3>这条连接会做什么</h3>
+        <ul class="check-list">
+          <li>向 <b>randomnessbeacon.com</b> 量子信标请求最新脉冲，拿到 <b>512 + 512 位真随机数</b>。</li>
+          <li>真随机数与本地 CSPRNG 熵混合，经 HKDF 派生出 <b>256 位连接密钥</b>，只在建立成功时下发一次。</li>
+          <li>服务端只保存密钥的 <b>SHA-256 哈希</b>；上游配置用「连接密钥 + 信标随机值」派生的密钥做 <b>AES-256-GCM</b> 加密，不落明文。</li>
+          <li>之后在「查询 / 删除」输入密钥即可检索连接配置与接入地址，或删除连接；没有修改入口。</li>
+          <li>网关同时开放 <b>Anthropic</b> 与 <b>OpenAI</b> 两个入口，按上游声明的协议自动双向转换，含流式、工具调用与图片。</li>
+          <li><b>公网存储提示</b>：连接记录存在实例临时存储中，实例重启、重新部署或切换实例后可能丢失，丢失后重新建立即可。</li>
+          <li>无需登录，没有账户体系；密钥丢了无法找回，只能重新建立连接。</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div id="create-result" aria-live="polite"></div>
+  </section>
+
+  <!-- ============================ 查询 / 删除 ============================ -->
+  <section id="panel-manage" class="panel">
+    <div class="hero compact">
+      <h1>凭密钥检索你的连接</h1>
+      <p class="hero-sub">连接密钥是唯一定位凭证，不保存在服务端明文里，也没有账户列表。输入密钥可查看连接配置与接入地址，或将其删除。连接记录保存在当前服务实例的临时存储中，实例重启、重新部署或切换到其他实例后可能丢失，此时查询会提示不存在。</p>
+    </div>
+
+    <form id="lookup-form" class="card lookup-card" autocomplete="off" novalidate>
+      <div class="field">
+        <label for="m-key">连接密钥</label>
+        <div class="inline-row">
+          <input id="m-key" class="input" type="text" spellcheck="false" placeholder="br_..." required>
+          <button id="lookup-btn" class="btn btn-primary" type="submit">查询连接</button>
+        </div>
+        <div class="hint">密钥格式：<code class="inline-code">br_</code> 开头，加 43 位 base64url 字符。</div>
+      </div>
+      <div id="manage-error" class="form-error hidden" role="alert"></div>
+    </form>
+
+    <div id="manage-result" aria-live="polite"></div>
+  </section>
+
+  <!-- ============================ 接口文档 ============================ -->
+  <section id="panel-docs" class="panel">
+    <div class="hero compact">
+      <h1>接口与协议转换说明</h1>
+      <p class="hero-sub">一条连接同时提供 Anthropic 与 OpenAI 两种入口，网关按连接里声明的上游协议自动直通或双向转换。</p>
+    </div>
+
+    <div class="docs">
+      <section class="card">
+        <h2>入口与认证</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>入口</th><th>方法与路径</th><th>认证头（二选一均可）</th></tr></thead>
+            <tbody>
+              <tr><td>OpenAI 兼容</td><td><code>POST /v1/chat/completions</code></td><td><code>Authorization: Bearer &lt;连接密钥&gt;</code></td></tr>
+              <tr><td>Anthropic 兼容</td><td><code>POST /v1/messages</code></td><td><code>x-api-key: &lt;连接密钥&gt;</code></td></tr>
+              <tr><td>Anthropic 计数</td><td><code>POST /v1/messages/count_tokens</code></td><td><code>x-api-key: &lt;连接密钥&gt;</code></td></tr>
+              <tr><td>模型列表</td><td><code>GET /v1/models</code></td><td><code>Bearer</code> 返回 OpenAI 风格；<code>x-api-key</code> 返回 Anthropic 风格</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>两种认证头在任意入口都有效。客户端请求中的 <code>model</code> 一律被改写为连接配置的模型 ID；Anthropic 上游缺少 <code>max_tokens</code> 时自动补默认值 4096。</p>
+      </section>
+
+      <section class="card">
+        <h2>协议转换矩阵</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>客户端入口 ＼ 上游声明</th><th>上游 OpenAI 兼容</th><th>上游 Anthropic 兼容</th></tr></thead>
+            <tbody>
+              <tr><td><code>/v1/chat/completions</code></td><td>同协议直通（仅改写 model）</td><td>请求转 Anthropic；响应与 SSE 流转回 OpenAI</td></tr>
+              <tr><td><code>/v1/messages</code></td><td>请求转 OpenAI；响应与 SSE 流转回 Anthropic</td><td>同协议直通（仅改写 model，补默认 max_tokens）</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>字段与能力映射</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>能力</th><th>OpenAI 形态</th><th>Anthropic 形态</th></tr></thead>
+            <tbody>
+              <tr><td>系统提示</td><td><code>system</code> / <code>developer</code> 消息</td><td><code>system</code> 字段</td></tr>
+              <tr><td>图片输入</td><td><code>image_url</code>（data URL 或 http URL）</td><td><code>source</code>（base64 或 url）</td></tr>
+              <tr><td>工具定义</td><td><code>tools[type=function]</code></td><td><code>tools[{name, description, input_schema}]</code></td></tr>
+              <tr><td>工具调用</td><td><code>assistant.tool_calls</code></td><td><code>tool_use</code> 内容块</td></tr>
+              <tr><td>工具结果</td><td><code>role=tool</code> 消息</td><td><code>tool_result</code> 内容块</td></tr>
+              <tr><td>工具选择</td><td><code>auto</code> / <code>none</code> / <code>required</code> / 指定函数</td><td><code>auto</code> / <code>none</code> / <code>any</code> / 指定 tool</td></tr>
+              <tr><td>停止原因</td><td><code>finish_reason</code>：stop / length / tool_calls</td><td><code>stop_reason</code>：end_turn / max_tokens / tool_use</td></tr>
+              <tr><td>流式文本</td><td><code>choices[].delta.content</code></td><td><code>text_delta</code> 事件</td></tr>
+              <tr><td>流式工具参数</td><td><code>tool_calls[].function.arguments</code></td><td><code>input_json_delta</code> 事件</td></tr>
+              <tr><td>用量</td><td><code>usage.prompt_tokens</code> / <code>completion_tokens</code></td><td><code>usage.input_tokens</code> / <code>output_tokens</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>支持：文本、system、多轮、图片、工具调用、<code>max_tokens</code> / <code>max_completion_tokens</code>、<code>temperature</code>、<code>top_p</code>、<code>stop</code> / <code>stop_sequences</code>，非流式与 SSE 流式均已覆盖。</li>
+          <li>不做等价转换：扩展思考（thinking / reasoning_content）、音频与文件输入、<code>logprobs</code>、<code>response_format</code> 等；跨协议时会被忽略，同协议直通时原样透传。</li>
+          <li>错误会按客户端入口的格式返回：OpenAI 为 <code>{"error":{"message","type","code"}}</code>；Anthropic 为 <code>{"type":"error","error":{"type","message"}}</code>。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>密钥与加密</h2>
+        <ul>
+          <li>连接密钥：<code>br_</code> + 43 位 base64url（256 bit），只在建立连接成功时返回一次。</li>
+          <li>真随机源：randomnessbeacon.com 量子信标每 60 秒广播一个新脉冲，取 <code>output_value</code> 与 <code>output_value_pqc</code>（各 512 bit）。该信标值公开可见，因此不直接充当密钥，而是与本地 CSPRNG 熵混合后经 HKDF-SHA256 派生。</li>
+          <li>落盘内容：密钥的 SHA-256 哈希（检索用）、公开的信标脉冲信息，以及用「连接密钥 + 信标随机值」派生密钥加密的 AES-256-GCM 密文；没有明文 API Key，也没有明文连接密钥。</li>
+          <li>连接不可编辑：只提供建立、查询、删除三种操作；删除后记录被清除，旧密钥立即失效。</li>
+          <li>存储与生命周期：连接记录保存在当前服务实例的临时存储中，不保证持久——实例重启、重新部署或切换到其他实例后已有连接可能丢失；丢失后凭密钥查询会提示不存在，重新建立连接即可。</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>快速示例</h2>
+        <div class="code-wrap">
+          <div class="code-head"><span>curl · OpenAI 入口</span></div>
+          <pre><code>curl -N '&lt;网关地址&gt;/v1/chat/completions' \
+  -H 'Authorization: Bearer &lt;连接密钥&gt;' \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"&lt;模型ID&gt;","stream":true,"messages":[{"role":"user","content":"你好"}]}'</code></pre>
+        </div>
+        <div class="code-wrap spaced">
+          <div class="code-head"><span>curl · Anthropic 入口</span></div>
+          <pre><code>curl -N '&lt;网关地址&gt;/v1/messages' \
+  -H 'x-api-key: &lt;连接密钥&gt;' \
+  -H 'anthropic-version: 2023-06-01' \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"&lt;模型ID&gt;","max_tokens":1024,"stream":true,"messages":[{"role":"user","content":"你好"}]}'</code></pre>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  BEACON RELAY · 真随机源 <a href="https://randomnessbeacon.com/" target="_blank" rel="noreferrer noopener">randomnessbeacon.com</a> · 无需登录 · 连接不可修改，只能删除
+</footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <h4 id="modal-title">确认操作</h4>
+    <p id="modal-message"></p>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn btn-sm" type="button">取消</button>
+      <button id="modal-confirm" class="btn btn-sm btn-danger" type="button">确认</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
